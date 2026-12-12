@@ -15,7 +15,7 @@ jobs:
     uses: mtnvencenzo/workflows/.github/workflows/nuget-pack-and-push.yaml@main
     with:
       working_directory: 'Cezzi.Azure/Cezzi.Azure.Storage.Table'
-      environment_name: 'prd'
+      environment_name: prd
       allow_push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       dotnet_version: '11.x'
       nuget_file_path: './../../NuGet.Config'
