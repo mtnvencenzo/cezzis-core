@@ -35,7 +35,6 @@ jobs:
     needs: nuget-pack-and-push
     with:
       working_directory: 'Cezzi/Cezzi.Applications/src/Cezzi.Applications/.pack'
-      environment_name: prd
       allow_deploy: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'main' }}
       arm_client_id: ${{ vars.ARM_CLIENT_ID }}
       arm_subscription_id: ${{ vars.ARM_SUBSCRIPTION_ID }}
