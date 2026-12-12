@@ -1,6 +1,6 @@
 ﻿namespace Cezzi.OpenApi;
 
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System;
 
@@ -22,11 +22,12 @@ public class OpenApiCamelCaseQueryParameterDocumentationFilter : IDocumentFilter
             {
                 foreach (var opParam in op.Value.Parameters)
                 {
-                    if (opParam.In == ParameterLocation.Query)
+                    // IOpenApiParameter exposes read-only Name/In members; the concrete OpenApiParameter is required to rename the query parameter
+                    if (opParam is OpenApiParameter openApiParam && openApiParam.In == ParameterLocation.Query)
                     {
-                        if (opParam.Name.Length > 1)
+                        if (openApiParam.Name.Length > 1)
                         {
-                            opParam.Name = opParam.Name[0].ToString().ToLower() + opParam.Name[1..];
+                            openApiParam.Name = openApiParam.Name[0].ToString().ToLower() + openApiParam.Name[1..];
                         }
                     }
                 }

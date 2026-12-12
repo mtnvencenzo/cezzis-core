@@ -1,9 +1,9 @@
 ﻿namespace Cezzi.OpenApi;
 
 using Microsoft.AspNetCore.Http;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using System.Text.Json.Nodes;
 
 /// <summary>
 /// 
@@ -20,7 +20,7 @@ public class SeparatedSwaggerSchemaFilter(
     /// <summary>Applies the specified schema.</summary>
     /// <param name="schema">The schema.</param>
     /// <param name="context">The context.</param>
-    public void Apply(OpenApiSchema schema, SchemaFilterContext context)
+    public void Apply(IOpenApiSchema schema, SchemaFilterContext context)
     {
         foreach (var filterMapping in this.openApiFilterMap.Filters)
         {
@@ -28,7 +28,7 @@ public class SeparatedSwaggerSchemaFilter(
             {
                 if (context.Type.Namespace.StartsWith(ns))
                 {
-                    schema.Extensions.Add(OpenApiFilterBase.SwaggerFilterVendorExtensionKey, new OpenApiString(filterMapping.SwaggerFilter));
+                    schema.Extensions.Add(OpenApiFilterBase.SwaggerFilterVendorExtensionKey, new JsonNodeExtension(JsonValue.Create(filterMapping.SwaggerFilter)));
                     break;
                 }
             }

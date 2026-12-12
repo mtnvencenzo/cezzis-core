@@ -1,9 +1,10 @@
 ﻿namespace Cezzi.OpenApi;
 
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System;
 using System.Linq;
+using System.Text.Json.Nodes;
 
 /// <summary>
 /// 
@@ -55,10 +56,13 @@ public class OpenApiEnumDocumentFilter : IDocumentFilter
 
                             openApiProp.Value.Description += $"{Environment.NewLine}";
 
-                            if (string.IsNullOrWhiteSpace(openApiProp.Value.Example?.ToString()))
+#pragma warning disable CS0618 // 'Example' is obsolete in Microsoft.OpenApi 3.x in favour of 'Examples'; retained here to preserve the generated document shape
+                            // IOpenApiSchema exposes a read-only Example member; the concrete OpenApiSchema is required to set it
+                            if (openApiProp.Value is OpenApiSchema openApiSchema && string.IsNullOrWhiteSpace(openApiSchema.Example?.ToString()))
                             {
-                                openApiProp.Value.Example = new Microsoft.OpenApi.Any.OpenApiString(enumMemberNames.FirstOrDefault());
+                                openApiSchema.Example = JsonValue.Create(enumMemberNames.FirstOrDefault());
                             }
+#pragma warning restore CS0618
                         }
                     }
                 }

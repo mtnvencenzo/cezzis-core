@@ -15,7 +15,7 @@ public class DefaultCacheFactory(Dictionary<CacheLocation, ICacheProvider> provi
 {
     private readonly Dictionary<CacheLocation, ICacheProvider> providers = (providers == null || providers.Count == 0)
         ? []
-        : new Dictionary<CacheLocation, ICacheProvider>(providers);
+        : new(providers);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultCacheFactory"/> class.

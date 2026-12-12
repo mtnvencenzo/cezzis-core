@@ -17,7 +17,7 @@ jobs:
       working_directory: 'Cezzi/Cezzi.Caching.Redis'
       environment_name: prd
       allow_push: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'main' }}
-      dotnet_version: '10.x'
+      dotnet_version: '11.x'
       nuget_file_path: './../../NuGet.Config'
       github_nuget_feed_name: 'github-mtnvencenzo'
       github_nuget_feed_source: 'https://nuget.pkg.github.com/mtnvencenzo/index.json'
@@ -35,7 +35,6 @@ jobs:
     needs: nuget-pack-and-push
     with:
       working_directory: 'Cezzi/Cezzi.Caching.Redis/src/Cezzi.Caching.Redis/.pack'
-      environment_name: prd
       allow_deploy: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'main' }}
       arm_client_id: ${{ vars.ARM_CLIENT_ID }}
       arm_subscription_id: ${{ vars.ARM_SUBSCRIPTION_ID }}
