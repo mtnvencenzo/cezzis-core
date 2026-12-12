@@ -2,13 +2,13 @@
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 
 /// <summary>
 /// 
@@ -99,7 +99,8 @@ public class SeparatedSwaggerDocumentationFilter(
         {
             foreach (var operationId in operationsToRemove)
             {
-                OperationType? key = null;
+                // Microsoft.OpenApi 3.x keys path operations by System.Net.Http.HttpMethod (the OperationType enum was removed)
+                HttpMethod key = null;
 
                 foreach (var op in path.Value.Operations)
                 {
@@ -113,9 +114,13 @@ public class SeparatedSwaggerDocumentationFilter(
                     {
                         foreach (var rs in op.Value.Responses.Values)
                         {
-                            rs.Content = rs.Content
-                                .OrderBy(x => x.Key)
-                                .ToDictionary(x => x.Key, x => x.Value);
+                            // IOpenApiResponse exposes a read-only Content member; the concrete OpenApiResponse is required to reorder it
+                            if (rs is OpenApiResponse openApiResponse)
+                            {
+                                openApiResponse.Content = openApiResponse.Content
+                                    .OrderBy(x => x.Key)
+                                    .ToDictionary(x => x.Key, x => x.Value);
+                            }
                         }
                     }
 
@@ -128,7 +133,7 @@ public class SeparatedSwaggerDocumentationFilter(
 
                 if (key != null)
                 {
-                    path.Value.Operations.Remove(key.Value);
+                    path.Value.Operations.Remove(key);
                 }
             }
 
@@ -146,9 +151,9 @@ public class SeparatedSwaggerDocumentationFilter(
         var schemasToRemove = new List<string>();
         foreach (var schema in swaggerDoc.Components.Schemas)
         {
-            if (schema.Value.Extensions.TryGetValue(OpenApiFilterBase.SwaggerFilterVendorExtensionKey, out var schemaValue))
+            if (schema.Value.Extensions.TryGetValue(OpenApiFilterBase.SwaggerFilterVendorExtensionKey, out var schemaValue) && schemaValue is JsonNodeExtension jsonNodeExtension)
             {
-                var schemaFilter = ((OpenApiString)schemaValue).Value;
+                var schemaFilter = jsonNodeExtension.Node.GetValue<string>();
 
                 if (openApiDocumentRequest.ApiFilterKey != schemaFilter)
                 {

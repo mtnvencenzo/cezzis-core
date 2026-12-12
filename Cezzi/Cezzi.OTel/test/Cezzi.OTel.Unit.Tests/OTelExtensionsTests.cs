@@ -125,8 +125,9 @@ public class OTelExtensionsTests
         AssertOtlpExporter(exporter);
 
         // Verify meter provider setup
+        // Note: RuntimeInstrumentationOptions is obsolete (runtime instrumentation no longer supports
+        // options-based configuration); the MeterProvider registration itself is verified here.
         app.Services.GetRequiredService<OpenTelemetry.Metrics.MeterProvider>();
-        app.Services.GetRequiredService<IOptions<OpenTelemetry.Instrumentation.Runtime.RuntimeInstrumentationOptions>>();
         exporter = app.Services.GetRequiredService<IOptionsMonitor<OtlpExporterOptions>>().Get("metrics");
         AssertOtlpExporter(exporter);
 
